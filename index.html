@@ -21,6 +21,11 @@ main .karta,main table{background:#fff;color:#14171f;border-radius:10px}.karta{p
 .num{color:#162a66;font-size:1.3em}.liga{font-size:26px}.stv{font-size:20px;margin-top:12px}
 main button.th{border:0;padding:6px 4px;font-size:15px}
 th.l{text-align:left}main th.l button.th{padding-left:0}
+main select,main input:not([type]),main input#dl,main input#sup,main input#nazov{font-size:21px;padding:14px}main input[type=checkbox]{width:28px;height:28px;margin:0 6px 0 0;vertical-align:middle}.rh{font-size:20px;min-height:54px;gap:10px}
+main button.spat{background:#b9bec8;color:#14171f}
+header.zap{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}header.zap h1{font-size:17px}header.zap .tim{font-size:25px;line-height:1.15;border:3px solid var(--akcent);border-radius:10px;padding:2px 4px;margin:2px 0}header.zap .skore{font-size:32px;line-height:1.1}header.zap #cas{font-size:23px;padding:3px}header.zap .stv{font-size:16px;margin-top:4px}
+main.zap{padding:6px 8px}main.zap button.spat{padding:4px 12px;font-size:15px}main.zap .g{margin:5px 0;gap:5px}main.zap .g button{padding:7px 2px;line-height:1.1;min-height:38px}
+main.zap .g.hraci{display:flex;flex-wrap:wrap;justify-content:center}.hraci button{width:calc((100% - 10px)/3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main.zap>.r,main.zap>button[data-a=undo]{padding:7px;margin:0;width:100%}main.zap p{margin:4px 0}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Roboto:wght@400;700&display=swap"></head><body><header></header><main></main><script>
 const A={'+2':['p2',2],'2 vedľa':['m2',0],'+3':['p3',3],'3 vedľa':['m3',0],'+1 TH':['p1',1],'TH vedľa':['m1',0],'Útoč. dosk.':['orb',0],'Obran. dosk.':['drb',0],'Asistencia':['ast',0],'Zisk':['stl',0],'Blok':['blk',0],'Strata':['to',0],'Faul':['pf',0],'Získaný faul':['fd',0]};
 const H=['Hráč','Čas','Body','2B','3B','TH','ÚD','OD','AS','ZI','BL','ST','F','ZF','EFF'];
@@ -58,7 +63,7 @@ return`<select id="stf">${filtre.map(([k,l])=>`<option value="${esc(k)}" ${k===s
 <h3>Záloha údajov</h3>${btn('zaloha','','Záloha do súboru')}${OBN}`}
 function draw(){
 const s=S(),t=T(),m=M();let title='BSC Bratislava',x='',hd='';
-if(V.setup){title='Nový zápas';x=`<input id="sup" placeholder="Názov súpera">
+if(V.setup){title='Nový zápas';x=`<h3>Zadaj údaje pre nový zápas</h3><input id="sup" placeholder="Názov súpera">
 <select id="sut"><option value="">Nová súťaž / zápas bez názvu</option>${t.sutaze.map(c=>`<option value="${c.id}">${esc(c.typ+': '+c.n)}</option>`).join('')}</select>
 <div id="nova"><select id="typ">${['Liga','Turnaj','Prípravný zápas','Pohár','Iný'].map(o=>`<option>${o}</option>`).join('')}</select><input class="r" id="nazov" placeholder="Názov ligy, turnaja… (nepovinné)"></div>
 <label>Dĺžka štvrtiny v minútach <input id="dl" type="number" value="10" min="1"></label><p>Označ, kto hrá, a presne 5 hráčov do základu.</p><label><input type="checkbox" id="vsetci"> Vybrať všetkých (hrá)</label>
@@ -69,7 +74,7 @@ title=esc(m.sutaz||m.typ);
 if(!m.koniec)hd+=`<button id="cas" data-a="cas">${m.bezi?'❚❚':'▶'} <span>${mmss(m.zost)}</span></button><div class="stv">${m.q<5?m.q+'. štvrtina':'Predĺženie'}</div>`;
 const na=m.hraci.filter(p=>m.na.includes(p.id)),lav=m.hraci.filter(p=>!m.na.includes(p.id)),last=m.log.at(-1);
 const hrac=(p,a)=>btn(a,p.id,`${menoH(p)}<br><small>${body(m,p.id)} b, ${m.log.filter(e=>e.p===p.id&&e.k==='pf').length} f, <span data-t="${p.id}">${hral(m.cas[p.id]||0)}</span></small>`,sel===p.id?'on':'');
-x=m.koniec?table(m):`<div class="g">${na.map(p=>hrac(p,'h')).join('')}</div>
+x=m.koniec?table(m):`<div class="g hraci">${na.map(p=>hrac(p,'h')).join('')}</div>
 ${btn('undo','',last?'Späť: '+esc(meno(m.hraci.find(p=>p.id===last.p)))+' '+last.a:'Späť')}
 ${!sel?'':V.sub?`<p>Kto strieda?</p><div class="g">${lav.map(p=>hrac(p,'in')).join('')||'Nikto na lavičke'}</div>`:`<button class="r on" data-a="sub" ${m.bezi?'disabled':''}>${m.bezi?'Striedanie (najprv zastav čas)':'Striedanie'}</button>${[['+2','+3','+1 TH','2 vedľa','3 vedľa','TH vedľa'],['Útoč. dosk.','Obran. dosk.','Asistencia','Zisk','Blok','Získaný faul'],['Strata','Faul']].map(r=>`<div class="g">${r.map(a=>btn('stat',a,a,'')).join('')}</div>`).join('')}`}
 <p>Súper</p><div class="g g4">${[1,2,3,-1].map(n=>btn('sup',n,n>0?'+'+n:'−1','')).join('')}</div>
@@ -80,8 +85,9 @@ else if(t){title=esc(s.n+', '+t.n);const skup={};for(const z of t.zapasy)(skup[z
 x=btn('novy','','Nový zápas','r on')+Object.entries(skup).map(([k,l])=>`<h3>${esc(k)}</h3>`+l.map(z=>'<div class="row">'+btn('m',z.id,`${esc(z.datum)} ${esc(z.sup)} ${body(z)}:${z.sk}${z.koniec?'':' (prebieha)'}`)+(z.koniec?btn('zmaz',z.id,'✕',''):'')+'</div>').join('')).join('')+'<h3>Štatistiky</h3>'+btn('st','','Prezerať štatistiky')+'<h3>Hráči</h3>'+t.hraci.map(p=>`<div class="row" style="margin:4px 0"><div class="karta">${menoH(p)}</div>${btn('del',p.id,'✕','')}</div>`).join('')+`<div class="row"><input id="cis" type="number" inputmode="numeric" placeholder="Číslo" style="width:90px"><input id="men" placeholder="Meno" style="flex:1"></div>${btn('addH','','Pridať hráča')}`}
 else if(s){title=esc('Sezóna '+s.n);x='<h3>Družstvá</h3>'+s.timy.map(y=>btn('t',y.id,esc(y.n))).join('')+btn('addT','','Vytvoriť družstvo')}
 else x='<h3>Sezóny</h3>'+D.sez.map(y=>btn('s',y.id,esc(y.n))).join('')+btn('addS','','Vytvoriť sezónu')+OBN;
+$('header').className=$('main').className=m&&!V.setup?'zap':'';
 $('header').innerHTML=`${m?'':'<img src="logo.png" alt="BSC Bratislava">'}<h1 class="${m?'liga':''}">${title}</h1>${hd}`;
-$('main').innerHTML=(s?btn('back','','‹ Späť na predošlú obrazovku','')+'<br>':'')+x}
+$('main').innerHTML=(s?btn('back','','‹ Späť na predošlú obrazovku','spat')+'<br>':'')+x}
 const ask=q=>prompt(q)?.trim();
 const uloz=()=>{try{localStorage.setItem('bsc',JSON.stringify(D))}catch(e){alert('Údaje sa nepodarilo uložiť')}};
 $('header').onclick=$('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.id,id=+v,s=S(),t=T(),m=M();let n;tik();

@@ -39,8 +39,9 @@ const meno=h=>(h.num??'')+' '+h.n,mmss=ms=>{const s=Math.ceil(ms/1000);return Ma
 const hral=ms=>mmss(Math.floor(ms/1000)*1000);
 const eff=(m,p)=>body(m,p)+m.log.filter(e=>e.p===p).reduce((a,e)=>a+(['orb','drb','ast','stl','blk'].includes(e.k)?1:['m2','m3','m1','to'].includes(e.k)?-1:0),0);
 const menoH=p=>`<b class="num">${esc(p.num)}</b> ${esc(p.n)}`;
-function obnov(){const hra=[...document.querySelectorAll('.hra')],pat=[...document.querySelectorAll('.pat')];pat.forEach((p,i)=>{if(!hra[i].checked)p.checked=false});const n=pat.filter(p=>p.checked).length;pat.forEach((p,i)=>p.disabled=!hra[i].checked||(!p.checked&&n>=5))}
-const rad=a=>a.sort((x,y)=>(x.num===''?999:+x.num)-(y.num===''?999:+y.num));
+function obnov(){const hra=[...document.querySelectorAll('.hra')],pat=[...document.querySelectorAll('.pat')],sut=$('#sut').value,liga=(sut?T().sutaze.find(c=>c.id===+sut).typ:$('#typ').value)==='Liga';hra.forEach(i=>{if(i.dataset.host){i.disabled=liga;if(liga)i.checked=false}});pat.forEach((p,i)=>{if(!hra[i].checked)p.checked=false});const n=pat.filter(p=>p.checked).length;pat.forEach((p,i)=>p.disabled=!hra[i].checked||(!p.checked&&n>=5))}
+const ciara=(l,i)=>l[i].host&&!l[i-1]?.host?'<hr><p>Hosťujúci hráči</p>':'';
+const rad=a=>a.sort((x,y)=>!!x.host-!!y.host||(x.num===''?999:+x.num)-(y.num===''?999:+y.num));
 function migruj(){for(const s of D.sez)for(const t of s.timy){t.sutaze||=[];for(const list of[t.hraci,...t.zapasy.map(z=>z.hraci)]){for(const p of list)if(p.num===undefined){const x=p.n.match(/^#?(\d+)[.\s]+(.*)$/);p.num=x?x[1]:'';if(x)p.n=x[2]}rad(list)}for(const z of t.zapasy){z.na||=z.hraci.slice(0,5).map(p=>p.id);z.cas||={};z.dl||=10;z.zost??=z.dl*60000}}}
 function tik(){const m=M();if(!m?.bezi)return;const now=Date.now(),d=Math.min(now-m.bezi,m.zost);m.zost-=d;for(const i of m.na)m.cas[i]=(m.cas[i]||0)+d;m.bezi=m.zost?now:0}
 const tab=m=>m.hraci.map(h=>{const c=k=>m.log.filter(e=>e.p===h.id&&e.k===k).length,u=(a,b)=>c(a)+'/'+(c(a)+c(b));return[meno(h),hral(m.cas[h.id]||0),body(m,h.id),u('p2','m2'),u('p3','m3'),u('p1','m1'),...['orb','drb','ast','stl','blk','to','pf','fd'].map(c),eff(m,h.id)]});
@@ -69,8 +70,8 @@ if(V.setup){title='Nový zápas';x=`<h3>Zadaj údaje pre nový zápas</h3><input
 <select id="sut"><option value="">Nová súťaž / zápas bez názvu</option>${t.sutaze.map(c=>`<option value="${c.id}">${esc(c.typ+': '+c.n)}</option>`).join('')}</select>
 <div id="nova"><select id="typ">${['Liga','Turnaj','Prípravný zápas','Pohár','Iný'].map(o=>`<option>${o}</option>`).join('')}</select><input class="r" id="nazov" placeholder="Názov ligy, turnaja… (nepovinné)"></div>
 <label>Dátum zápasu (nepovinné) <input type="date" id="dat"></label>
-<label>Dĺžka štvrtiny v minútach <input id="dl" type="number" value="10" min="1"></label><p>Označ, kto hrá, a presne 5 hráčov do základu.</p><label><input type="checkbox" id="vsetci"> Vybrať všetkých (hrá)</label>
-${t.hraci.map(p=>`<div class="row rh"><label><input type="checkbox" class="hra" value="${p.id}"> hrá</label><label><input type="checkbox" class="pat" value="${p.id}" disabled> základ</label><span>${menoH(p)}</span></div>`).join('')}${btn('start','','Začať zápas','r on')}`}
+<label>Dĺžka štvrtiny v minútach <input id="dl" type="number" value="10" min="1"></label><p>Označ, kto hrá, a presne 5 hráčov do základu. Hosťujúci hráči nemôžu hrať ligu.</p><label><input type="checkbox" id="vsetci"> Vybrať všetkých (hrá)</label>
+${t.hraci.map((p,i)=>ciara(t.hraci,i)+`<div class="row rh"><label><input type="checkbox" class="hra" value="${p.id}" ${p.host?'data-host="1" disabled':''}> hrá</label><label><input type="checkbox" class="pat" value="${p.id}" disabled> základ</label><span>${menoH(p)}</span></div>`).join('')}${btn('start','','Začať zápas','r on')}`}
 else if(m){const dom=t.n;
 hd=`<div class="tim"><span>${esc(dom)}</span><span>:</span><span>${esc(m.sup)}</span></div><div class="skore"><span>${body(m)}</span><span>:</span><span>${m.sk}</span></div>`;
 title=esc(m.sutaz||m.typ);
@@ -85,7 +86,7 @@ ${!sel?'':V.sub?`<p>Kto strieda?</p><div class="g">${lav.map(p=>hrac(p,'in')).jo
 x+=btn('csv','','Export CSV')}
 else if(t&&V.st){title=esc('Štatistiky | '+t.n);x=statistiky(t)}
 else if(t){title=esc('Sezóna '+s.n+' | '+t.n);const skup={};for(const z of t.zapasy)(skup[z.sutaz?z.typ+': '+z.sutaz:z.typ]||=[]).push(z);
-x=btn('novy','','Nový zápas','r on')+Object.entries(skup).map(([k,l])=>`<h3>${esc(k)}</h3>`+l.map(z=>'<div class="row">'+btn('m',z.id,`${esc(z.datum)} ${esc(z.sup)} ${body(z)}:${z.sk}${z.koniec?'':' (prebieha)'}`)+(z.koniec?btn('zmaz',z.id,'✕',''):'')+'</div>').join('')).join('')+'<h3>Štatistiky</h3>'+btn('st','','Prezerať štatistiky')+'<h3>Hráči</h3>'+t.hraci.map(p=>`<div class="row" style="margin:4px 0"><div class="karta">${menoH(p)}</div>${btn('del',p.id,'✕','')}</div>`).join('')+`<div class="row"><input id="cis" type="number" inputmode="numeric" placeholder="Číslo" style="width:90px"><input id="men" placeholder="Meno" style="flex:1"></div>${btn('addH','','Pridať hráča','r on')}`}
+x=btn('novy','','Nový zápas','r on')+Object.entries(skup).map(([k,l])=>`<h3>${esc(k)}</h3>`+l.map(z=>'<div class="row">'+btn('m',z.id,`${esc(z.datum)} ${esc(z.sup)} ${body(z)}:${z.sk}${z.koniec?'':' (prebieha)'}`)+(z.koniec?btn('zmaz',z.id,'✕',''):'')+'</div>').join('')).join('')+'<h3>Štatistiky</h3>'+btn('st','','Prezerať štatistiky')+'<h3>Hráči</h3>'+t.hraci.map((p,i)=>ciara(t.hraci,i)+`<div class="row" style="margin:4px 0"><div class="karta">${menoH(p)}</div>${btn('del',p.id,'✕','')}</div>`).join('')+`<div class="row"><input id="cis" type="number" inputmode="numeric" placeholder="Číslo" style="width:90px"><input id="men" placeholder="Meno" style="flex:1"></div>${btn('addH','','Pridať hráča','r on')}${btn('addG','','Pridať hosťujúceho hráča','r on')}`}
 else if(s){title=esc('Sezóna '+s.n);x='<h3>Družstvá</h3>'+s.timy.map(y=>'<div class="row">'+btn('t',y.id,esc(y.n))+btn('delT',y.id,'✕','')+'</div>').join('')+btn('addT','','Vytvoriť družstvo','r on')}
 else x='<h3>Sezóny</h3>'+D.sez.map(y=>'<div class="row">'+btn('s',y.id,esc(y.n))+btn('delS',y.id,'✕','')+'</div>').join('')+btn('addS','','Vytvoriť sezónu','r on')+'<h3>Obnova zo súboru</h3>'+OBN;
 $('header').className=$('main').className=m&&!V.setup?'zap':'';
@@ -105,11 +106,12 @@ if(a==='novy'){if(t.hraci.length)V.setup=1;else alert('Najprv pridaj hráčov')}
 if(a==='start'){const vyber=c=>[...document.querySelectorAll(c+':checked')].map(i=>+i.value),na=vyber('.pat'),ids=[...new Set([...vyber('.hra'),...na])],sup=$('#sup').value.trim();
 if(!sup||na.length!==5)return alert('Vyplň súpera a vyber presne 5 hráčov do základu');
 let c=t.sutaze.find(c=>c.id===+$('#sut').value);if(!c){const nz=$('#nazov').value.trim();c={id:Date.now(),typ:$('#typ').value,n:nz};if(nz)t.sutaze.push(c)}
-const dl=+$('#dl').value||10,z={id:Date.now(),typ:c.typ,sutaz:c.n,sup,datum:($('#dat').value?new Date($('#dat').value+'T12:00'):new Date()).toLocaleDateString('sk'),hraci:t.hraci.filter(p=>ids.includes(p.id)).map(p=>({...p})),na,cas:{},dl,zost:dl*60000,bezi:0,log:[],sk:0,q:1};t.zapasy.unshift(z);V.m=z.id;delete V.setup;sel=null}
+const dl=+$('#dl').value||10,z={id:Date.now(),typ:c.typ,sutaz:c.n,sup,datum:($('#dat').value?new Date($('#dat').value+'T12:00'):new Date()).toLocaleDateString('sk'),hraci:t.hraci.filter(p=>ids.includes(p.id)&&!(p.host&&c.typ==='Liga')).map(p=>({...p})),na,cas:{},dl,zost:dl*60000,bezi:0,log:[],sk:0,q:1};t.zapasy.unshift(z);V.m=z.id;delete V.setup;sel=null}
 if(a==='h'){sel=sel===id?null:id;delete V.sub}
 if(a==='st')V.st={f:'',k:0,dir:1};
 if(a==='sort'){const st=V.st;st.dir=st.k===id?-st.dir:id<2?1:-1;st.k=id}
 if(a==='zaloha')stiahni(JSON.stringify(D),'application/json','bsc-zaloha-'+new Date().toISOString().slice(0,10)+'.json');
+if(a==='addG'){if(n=$('#men').value.trim()){t.hraci.push({id:Date.now(),num:$('#cis').value,n,host:1});rad(t.hraci)}else alert('Vyplň číslo a meno hosťujúceho hráča do polí vyššie')}
 if(a==='delT'){const y=s.timy.find(y=>y.id===id);if(confirm('Naozaj chceš vymazať družstvo „'+y.n+'“? Vymažú sa aj jeho hráči a zápasy (počet zápasov: '+y.zapasy.length+').'))s.timy=s.timy.filter(z=>z!==y)}
 if(a==='zrus')delete V.sub;
 if(a==='delS'){const y=D.sez.find(y=>y.id===id);if(confirm('Naozaj chceš vymazať „'+y.n+'“? Vymažú sa aj jej družstvá a zápasy (počet družstiev: '+y.timy.length+').'))D.sez=D.sez.filter(z=>z!==y)}
@@ -124,7 +126,7 @@ if(a==='undo')m.log.pop();
 if(a==='koniec'&&confirm('Naozaj ukončiť zápas?')){m.koniec=1;m.bezi=0;sel=null}
 if(a==='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+[H,...tab(m)].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}));l.download='zapas.csv';l.click()}
 uloz();const posun=$('.w')?.scrollLeft;draw();if(posun&&$('.w'))$('.w').scrollLeft=posun;if(V.blik){const[x,p,c]=V.blik;delete V.blik;document.querySelectorAll('[data-a=stat],[data-a=h]').forEach(el=>{if(el.dataset.id===x||el.dataset.id==p)el.classList.add(c)})}};
-$('main').onchange=e=>{const c=e.target;if(c.id==='vsetci')document.querySelectorAll('.hra').forEach(i=>i.checked=c.checked);if(c.matches('.hra,.pat,#vsetci'))obnov();if(c.id==='sta'){V.st.avg=!!c.value;draw()}if(c.id==='obn'&&c.files[0])c.files[0].text().then(x=>{const stare=D;try{const nove=JSON.parse(x);if(!Array.isArray(nove.sez))throw 0;if(!confirm('Obnova prepíše všetky údaje v appke. Pokračovať?'))return;D=nove;migruj();D.sez.forEach(s=>s.timy.forEach(t=>t.zapasy.forEach(z=>z.bezi=0)));V={};sel=null;uloz();draw();alert('Údaje boli obnovené')}catch(e){D=stare;alert('Súbor sa nepodarilo načítať, nie je to platná záloha')}});if(c.id==='stf'){V.st.f=c.value;draw()}if(e.target.id==='sut')$('#nova').hidden=!!e.target.value};
+$('main').onchange=e=>{const c=e.target;if(c.id==='vsetci')document.querySelectorAll('.hra').forEach(i=>i.checked=c.checked);if(c.matches('.hra,.pat,#vsetci,#sut,#typ'))obnov();if(c.id==='sta'){V.st.avg=!!c.value;draw()}if(c.id==='obn'&&c.files[0])c.files[0].text().then(x=>{const stare=D;try{const nove=JSON.parse(x);if(!Array.isArray(nove.sez))throw 0;if(!confirm('Obnova prepíše všetky údaje v appke. Pokračovať?'))return;D=nove;migruj();D.sez.forEach(s=>s.timy.forEach(t=>t.zapasy.forEach(z=>z.bezi=0)));V={};sel=null;uloz();draw();alert('Údaje boli obnovené')}catch(e){D=stare;alert('Súbor sa nepodarilo načítať, nie je to platná záloha')}});if(c.id==='stf'){V.st.f=c.value;draw()}if(e.target.id==='sut')$('#nova').hidden=!!e.target.value};
 setInterval(()=>{const m=M();if(!m?.bezi)return;tik();if(!m.bezi){uloz();return draw()}$('#cas span').textContent=mmss(m.zost);document.querySelectorAll('[data-t]').forEach(el=>el.textContent=hral(m.cas[el.dataset.t]||0))},500);
 migruj();
 draw();

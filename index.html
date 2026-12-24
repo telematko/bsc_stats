@@ -27,7 +27,7 @@ header.zap{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}h
 main.zap{padding:6px 8px}main.zap button.spat{padding:4px 12px;font-size:15px}main.zap .g{margin:5px 0;gap:5px}main.zap .g button{padding:7px 2px;line-height:1.1;min-height:38px}
 main.zap .g.hraci{display:flex;flex-wrap:wrap;justify-content:center}.hraci button{width:calc((100% - 10px)/3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main.zap>.r,main.zap>button[data-a=undo]{padding:7px;margin:0;width:100%}main.zap p{margin:4px 0}
 .sum td{font-weight:700;border-top:3px solid #162a66}
-body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1;min-width:0}main.dom{display:flex;flex-direction:column}.ver{margin:auto 0 0;padding-top:16px;text-align:center;font-size:12px;opacity:.8}
+body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1;min-width:0}main.dom{display:flex;flex-direction:column}main.dom>.karta{flex:none}.ver{margin:auto 0 0;padding-top:16px;text-align:center;font-size:12px;opacity:.8}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Roboto:wght@400;700&display=swap"></head><body><header></header><main></main><script>
 const A={'+2':['p2',2],'2 vedľa':['m2',0],'+3':['p3',3],'3 vedľa':['m3',0],'+1 TH':['p1',1],'TH vedľa':['m1',0],'Útoč. dosk.':['orb',0],'Obran. dosk.':['drb',0],'Asistencia':['ast',0],'Zisk':['stl',0],'Blok':['blk',0],'Strata':['to',0],'Faul':['pf',0],'Získaný faul':['fd',0]};
 const H=['Hráč','Čas','Body','2B','3B','TH','ÚD','OD','AS','ZI','BL','ST','F','ZF','EFF'];
@@ -43,7 +43,7 @@ const eff=(m,p)=>body(m,p)+m.log.filter(e=>e.p===p).reduce((a,e)=>a+(['orb','drb
 const menoH=p=>`<b class="num">${esc(p.num)}</b> ${esc(p.n)}`;
 function obnov(){const hra=[...document.querySelectorAll('.hra')],pat=[...document.querySelectorAll('.pat')],sut=$('#sut').value,liga=(sut?T().sutaze.find(c=>c.id===+sut).typ:$('#typ').value)==='Liga';hra.forEach(i=>{if(i.dataset.host){i.disabled=liga;if(liga)i.checked=false}});pat.forEach((p,i)=>{if(!hra[i].checked)p.checked=false});const n=pat.filter(p=>p.checked).length;pat.forEach((p,i)=>p.disabled=!hra[i].checked||(!p.checked&&n>=5))}
 const ciara=(l,i)=>l[i].host&&!l[i-1]?.host?'<hr><h3>Hosťujúci hráči</h3>':'';
-const VER='1.18';
+const VER='1.19';
 const rad=a=>a.sort((x,y)=>!!x.host-!!y.host||(x.num===''?999:+x.num)-(y.num===''?999:+y.num));
 function migruj(){for(const s of D.sez)for(const t of s.timy){t.sutaze||=[];for(const list of[t.hraci,...t.zapasy.map(z=>z.hraci)]){for(const p of list)if(p.num===undefined){const x=p.n.match(/^#?(\d+)[.\s]+(.*)$/);p.num=x?x[1]:'';if(x)p.n=x[2]}rad(list)}for(const z of t.zapasy){z.na||=z.hraci.slice(0,5).map(p=>p.id);z.cas||={};z.dl||=10;z.zost??=z.dl*60000}}}
 function tik(){const m=M();if(!m?.bezi)return;const now=Date.now(),d=Math.min(now-m.bezi,m.zost);m.zost-=d;for(const i of m.na)m.cas[i]=(m.cas[i]||0)+d;m.bezi=m.zost?now:0}
@@ -98,7 +98,7 @@ else if(t&&V.st){title=esc('Štatistiky | '+t.n);x=statistiky(t)}
 else if(t){title=esc('Sezóna '+s.n+' | '+t.n);const skup={};for(const z of t.zapasy)(skup[z.sutaz?z.typ+': '+z.sutaz:z.typ]||=[]).push(z);
 x=btn('novy','','Nový zápas','r on')+Object.entries(skup).map(([k,l])=>`<h3>${esc(k)}</h3>`+l.map(z=>'<div class="row">'+btn('m',z.id,`${esc(z.datum)} | ${z.host?esc(z.sup)+' : BSC':'BSC : '+esc(z.sup)} ${z.host?z.sk+':'+body(z):body(z)+':'+z.sk}${z.miesto?' · '+esc(z.miesto):''}${z.koniec?'':' (prebieha)'}`)+(z.koniec?btn('zmaz',z.id,'✕',''):'')+'</div>').join('')).join('')+'<h3>Štatistiky</h3>'+btn('st','','Prezerať štatistiky')+'<h3>Hráči</h3>'+t.hraci.map((p,i)=>ciara(t.hraci,i)+`<div class="row" style="margin:4px 0"><div class="karta">${menoH(p)}</div>${btn('del',p.id,'✕','')}</div>`).join('')+`<div class="row"><input id="cis" type="number" inputmode="numeric" placeholder="Číslo" style="width:90px"><input id="men" placeholder="Meno" style="flex:1"></div>${btn('addH','','Pridať hráča','r on')}${btn('addG','','Pridať hosťujúceho hráča','r on')}`}
 else if(s){title=esc('Sezóna '+s.n);x='<h3>Družstvá</h3>'+s.timy.map(y=>'<div class="row">'+btn('t',y.id,esc(y.n))+btn('delT',y.id,'✕','')+'</div>').join('')+btn('addT','','Vytvoriť družstvo','r on')}
-else x='<h3>Sezóny</h3>'+D.sez.map(y=>'<div class="row">'+btn('s',y.id,esc(y.n))+btn('delS',y.id,'✕','')+'</div>').join('')+btn('addS','','Vytvoriť sezónu','r on')+'<h3>Obnova zo súboru</h3>'+OBN+`<p class="ver">2026 © TeleMaťko | BSC STATS ver. ${VER}</p>`;
+else x='<h3>Sezóny</h3>'+D.sez.map(y=>'<div class="row">'+btn('s',y.id,esc(y.n))+btn('delS',y.id,'✕','')+'</div>').join('')+btn('addS','','Vytvoriť sezónu','r on')+'<h3>Obnova zo súboru</h3>'+OBN+`<p class="ver">2026 © TeleMaťko | BSC STATS | ver. ${VER}</p>`;
 $('header').className=$('main').className=m&&!V.setup?'zap':'';
 if(!s)$('main').className='dom';
 $('header').innerHTML=`${m?'':'<img src="logo.png" alt="BSC Bratislava">'}<h1 class="${m?'liga':''}">${title}</h1>${hd}`;

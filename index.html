@@ -29,6 +29,7 @@ main.zap .g.hraci{display:flex;flex-wrap:wrap;justify-content:center}.hraci butt
 .sum td{font-weight:700;border-top:3px solid #162a66}
 body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1;min-width:0}main.dom{display:flex;flex-direction:column}main.dom>.karta{flex:none}.ver{margin:auto 0 0;padding-top:16px;text-align:center;font-size:12px;opacity:.8}
 main button.z{padding:5px 12px;line-height:1.2}button.z b,button.z small{display:block}button.z small{font:400 14px Roboto,system-ui,sans-serif}
+.sq{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:19px;font-family:"Barlow Condensed",Roboto,sans-serif}.sq small{opacity:.65}main #cas{font-size:25px;padding:3px;margin:4px 0}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Roboto:wght@400;700&display=swap"></head><body><header></header><main></main><script>
 const A={'+2':['p2',2],'2 vedľa':['m2',0],'+3':['p3',3],'3 vedľa':['m3',0],'+1 TH':['p1',1],'TH vedľa':['m1',0],'Útoč. dosk.':['orb',0],'Obran. dosk.':['drb',0],'Asistencia':['ast',0],'Zisk':['stl',0],'Blok':['blk',0],'Strata':['to',0],'Faul':['pf',0],'Získaný faul':['fd',0]};
 const H=['Hráč','Čas','Body','2B','3B','TH','ÚD','OD','AS','ZI','BL','ST','F','ZF','EFF'];
@@ -44,12 +45,15 @@ const eff=(m,p)=>body(m,p)+m.log.filter(e=>e.p===p).reduce((a,e)=>a+(['orb','drb
 const menoH=p=>`<b class="num">${esc(p.num)}</b> ${esc(p.n)}`;
 function obnov(){const hra=[...document.querySelectorAll('.hra')],pat=[...document.querySelectorAll('.pat')],sut=$('#sut').value,liga=(sut?T().sutaze.find(c=>c.id===+sut).typ:$('#typ').value)==='Liga';hra.forEach(i=>{if(i.dataset.host){i.disabled=liga;if(liga)i.checked=false}});pat.forEach((p,i)=>{if(!hra[i].checked)p.checked=false});const n=pat.filter(p=>p.checked).length;pat.forEach((p,i)=>p.disabled=!hra[i].checked||(!p.checked&&n>=5))}
 const ciara=(l,i)=>l[i].host&&!l[i-1]?.host?'<hr><h3>Hosťujúci hráči</h3>':'';
-const VER='1.20';
+const VER='1.21';
+function stvrtiny(m){const sq=m.sq||{},zname=Object.values(sq).reduce((a,b)=>a+b,0)===m.sk,v=[];for(let q=1;q<=m.q;q++){const my=m.log.filter(e=>e.q===q).reduce((a,e)=>a+e.b,0),oni=zname?sq[q]||0:'–';v.push(`<span><small>${q<5?q+'.Š':'PP'}</small> ${m.host?oni+':'+my:my+':'+oni}</span>`)}return`<div class="sq">${v.join('')}</div>`}
+const roz=r=>{const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–',s=r.slice(3,6).map(x=>x.split('/').map(Number)),a=s.reduce((n,x)=>n+x[0],0),b=s.reduce((n,x)=>n+x[1],0);return[...r.slice(0,3),...s.flatMap((x,i)=>[r[3+i],pct(...x)]),a+'/'+b,pct(a,b),...r.slice(6)]};
+const HZ=()=>[...H.slice(0,3),'2B','2B%','3B','3B%','TH','TH%','Str','Str%',...H.slice(6)];
 const rad=a=>a.sort((x,y)=>!!x.host-!!y.host||(x.num===''?999:+x.num)-(y.num===''?999:+y.num));
 function migruj(){for(const s of D.sez)for(const t of s.timy){t.sutaze||=[];for(const list of[t.hraci,...t.zapasy.map(z=>z.hraci)]){for(const p of list)if(p.num===undefined){const x=p.n.match(/^#?(\d+)[.\s]+(.*)$/);p.num=x?x[1]:'';if(x)p.n=x[2]}rad(list)}for(const z of t.zapasy){z.na||=z.hraci.slice(0,5).map(p=>p.id);z.cas||={};z.dl||=10;z.zost??=z.dl*60000}}}
 function tik(){const m=M();if(!m?.bezi)return;const now=Date.now(),d=Math.min(now-m.bezi,m.zost);m.zost-=d;for(const i of m.na)m.cas[i]=(m.cas[i]||0)+d;m.bezi=m.zost?now:0}
 const tab=m=>m.hraci.map(h=>{const c=k=>m.log.filter(e=>e.p===h.id&&e.k===k).length,u=(a,b)=>c(a)+'/'+(c(a)+c(b));return[meno(h),hral(m.cas[h.id]||0),body(m,h.id),u('p2','m2'),u('p3','m3'),u('p1','m1'),...['orb','drb','ast','stl','blk','to','pf','fd'].map(c),eff(m,h.id)]});
-const table=m=>`<div class="w"><table><tr>${H.map(x=>`<th>${x}</th>`).join('')}</tr>${(m.koniec?tab(m).sort((a,b)=>b[2]-a[2]||hodnota(a[1])-hodnota(b[1])):tab(m)).map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):esc(x).replace(/^(\d+) /,'<b class="num">$1</b> ')}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const table=m=>`<div class="w"><table><tr>${HZ().map(x=>`<th>${x}</th>`).join('')}</tr>${(m.koniec?tab(m).sort((a,b)=>b[2]-a[2]||hodnota(a[1])-hodnota(b[1])):tab(m)).map(roz).map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):esc(x).replace(/^(\d+) /,'<b class="num">$1</b> ')}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const OBN='<label class="karta" style="display:block;margin:4px 0">Obnova zo súboru<input type="file" id="obn" accept=".json,application/json" hidden></label>';
 function stiahni(text,typ,nazov){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([text],{type:typ}));l.download=nazov;l.click()}
 const hodnota=x=>{x=String(x).replace('%','');if(x==='–')return -1;if(x.includes(':')){const[m,s]=x.split(':');return m*60+ +s}const[a,b]=x.replace(/,/g,'.').split('/');return b===undefined?+a:a*1000+ +b};
@@ -86,10 +90,11 @@ ${t.hraci.map((p,i)=>ciara(t.hraci,i)+`<div class="row rh"><label><input type="c
 else if(m){const dom=t.n;
 hd=`<div class="tim"><span>${esc(m.host?m.sup:dom)}</span><span>:</span><span>${esc(m.host?dom:m.sup)}</span></div><div class="skore"><span>${m.host?m.sk:body(m)}</span><span>:</span><span>${m.host?body(m):m.sk}</span></div>`;
 title=esc(m.sutaz||m.typ);
-if(!m.koniec)hd+=`<button id="cas" data-a="cas">${m.bezi?'❚❚':'▶'} <span>${mmss(m.zost)}</span></button><div class="stv">${m.q<5?m.q+'. štvrtina':'Predĺženie'}</div>`;
+hd+=stvrtiny(m);
+if(!m.koniec)hd+=`<div class="stv">${m.q<5?m.q+'. štvrtina':'Predĺženie'}</div>`;
 const na=m.hraci.filter(p=>m.na.includes(p.id)),lav=m.hraci.filter(p=>!m.na.includes(p.id)),last=m.log.at(-1);
 const hrac=(p,a)=>btn(a,p.id,`${menoH(p)}<br><small>${body(m,p.id)} b, ${m.log.filter(e=>e.p===p.id&&e.k==='pf').length} f, <span data-t="${p.id}">${hral(m.cas[p.id]||0)}</span></small>`,sel===p.id?'on':'');
-x=m.koniec?table(m):`<div class="g hraci">${na.map(p=>hrac(p,'h')).join('')}</div>
+x=m.koniec?table(m):`<button id="cas" data-a="cas">${m.bezi?'❚❚':'▶'} <span>${mmss(m.zost)}</span></button><div class="g hraci">${na.map(p=>hrac(p,'h')).join('')}</div>
 ${btn('undo','',last?'Späť: '+esc(meno(m.hraci.find(p=>p.id===last.p)))+' '+last.a:'Späť')}
 ${!sel?'':V.sub?`<p>Kto strieda?</p><div class="g">${lav.map(p=>hrac(p,'in')).join('')||'Nikto na lavičke'}${btn('zrus','','Zrušiť striedanie','spat')}</div>`:`<button class="r on" data-a="sub" ${m.bezi?'disabled':''}>${m.bezi?'Striedanie (najprv zastav čas)':'Striedanie'}</button>${[['+2','+3','+1 TH','2 vedľa','3 vedľa','TH vedľa'],['Útoč. dosk.','Obran. dosk.','Asistencia','Zisk','Blok','Získaný faul'],['Strata','Faul']].map(r=>`<div class="g">${r.map(a=>btn('stat',a,a,'')).join('')}</div>`).join('')}`}
 <p>Body súpera</p><div class="g g4">${[1,2,3,-1].map(n=>btn('sup',n,n>0?'+'+n:'−1','')).join('')}</div>
@@ -133,11 +138,11 @@ if(a==='in'&&!m.bezi){m.na=m.na.map(i=>i===sel?id:i);sel=null;delete V.sub}
 if(a==='cas'){m.bezi=m.bezi||!m.zost?0:Date.now();delete V.sub}
 if(a==='uprav'){const r=ask('Zostávajúci čas (min:sek)')?.match(/^(\d+):([0-5]\d)$/);if(r){m.zost=(+r[1]*60+ +r[2])*1000;m.bezi=0}}
 if(a==='stat'){const[k,p]=A[v];m.log.push({p:sel,k,b:p,a:v,q:m.q});V.blik=[v,sel,/^(m\d|to|pf)$/.test(k)?'zle':'ok']}
-if(a==='sup')m.sk=Math.max(0,m.sk+id);
+if(a==='sup'){const d=Math.max(0,m.sk+id)-m.sk;m.sk+=d;m.sq||={};let q=m.q;if(d<0)while(q>1&&!m.sq[q])q--;if(d)m.sq[q]=(m.sq[q]||0)+d}
 if(a==='q'&&confirm('Prejsť na ďalšiu štvrtinu?')){m.q=Math.min(5,m.q+1);m.bezi=0;m.zost=(m.q<5?m.dl:5)*60000}
 if(a==='undo')m.log.pop();
 if(a==='koniec'&&confirm('Naozaj ukončiť zápas?')){m.koniec=1;m.bezi=0;sel=null}
-if(a==='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+[H,...tab(m)].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}));l.download='zapas.csv';l.click()}
+if(a==='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+[HZ(),...tab(m).map(roz)].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}));l.download='zapas.csv';l.click()}
 uloz();const posun=$('.w')?.scrollLeft;draw();if(posun&&$('.w'))$('.w').scrollLeft=posun;if(V.blik){const[x,p,c]=V.blik;delete V.blik;document.querySelectorAll('[data-a=stat],[data-a=h]').forEach(el=>{if(el.dataset.id===x||el.dataset.id==p)el.classList.add(c)})}};
 $('main').onchange=e=>{const c=e.target;if(c.id==='vsetci')document.querySelectorAll('.hra').forEach(i=>i.checked=c.checked);if(c.matches('.hra,.pat,#vsetci,#sut,#typ'))obnov();if(c.id==='sta'){V.st.avg=!!c.value;draw()}if(c.id==='obn'&&c.files[0])c.files[0].text().then(x=>{const stare=D;try{const nove=JSON.parse(x);if(!Array.isArray(nove.sez))throw 0;if(!confirm('Obnova prepíše všetky údaje v appke. Pokračovať?'))return;D=nove;migruj();D.sez.forEach(s=>s.timy.forEach(t=>t.zapasy.forEach(z=>z.bezi=0)));V={};sel=null;uloz();draw();alert('Údaje boli obnovené')}catch(e){D=stare;alert('Súbor sa nepodarilo načítať, nie je to platná záloha')}});if(c.id==='stf'){V.st.f=c.value;draw()}if(e.target.id==='sut')$('#premen').hidden=!e.target.value,$('#nova').hidden=!!e.target.value};
 setInterval(()=>{const m=M();if(!m?.bezi)return;tik();if(!m.bezi){uloz();return draw()}$('#cas span').textContent=mmss(m.zost);document.querySelectorAll('[data-t]').forEach(el=>el.textContent=hral(m.cas[el.dataset.t]||0))},500);

@@ -29,7 +29,7 @@ main.zap .g.hraci{display:flex;flex-wrap:wrap;justify-content:center}.hraci butt
 .sum td{font-weight:700;border-top:3px solid #162a66}
 body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1;min-width:0}main.dom{display:flex;flex-direction:column}main.dom>.karta{flex:none}.ver{margin:auto 0 0;padding-top:16px;text-align:center;font-size:12px;opacity:.8}
 main button.z{padding:5px 12px;line-height:1.2}button.z b,button.z small{display:block}button.z small{font:400 14px Roboto,system-ui,sans-serif}
-.sq{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:19px;font-family:"Barlow Condensed",Roboto,sans-serif}.sq small{opacity:.65}main #cas{font-size:25px;padding:3px;margin:4px 0}
+.sq{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:19px;font-family:"Barlow Condensed",Roboto,sans-serif}.sq small{opacity:.65}main #cas{font-size:25px;padding:3px;margin:4px 0;text-align:center}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Roboto:wght@400;700&display=swap"></head><body><header></header><main></main><script>
 const A={'+2':['p2',2],'2 vedľa':['m2',0],'+3':['p3',3],'3 vedľa':['m3',0],'+1 TH':['p1',1],'TH vedľa':['m1',0],'Útoč. dosk.':['orb',0],'Obran. dosk.':['drb',0],'Asistencia':['ast',0],'Zisk':['stl',0],'Blok':['blk',0],'Strata':['to',0],'Faul':['pf',0],'Získaný faul':['fd',0]};
 const H=['Hráč','Čas','Body','2B','3B','TH','ÚD','OD','AS','ZI','BL','ST','F','ZF','EFF'];
@@ -45,8 +45,8 @@ const eff=(m,p)=>body(m,p)+m.log.filter(e=>e.p===p).reduce((a,e)=>a+(['orb','drb
 const menoH=p=>`<b class="num">${esc(p.num)}</b> ${esc(p.n)}`;
 function obnov(){const hra=[...document.querySelectorAll('.hra')],pat=[...document.querySelectorAll('.pat')],sut=$('#sut').value,liga=(sut?T().sutaze.find(c=>c.id===+sut).typ:$('#typ').value)==='Liga';hra.forEach(i=>{if(i.dataset.host){i.disabled=liga;if(liga)i.checked=false}});pat.forEach((p,i)=>{if(!hra[i].checked)p.checked=false});const n=pat.filter(p=>p.checked).length;pat.forEach((p,i)=>p.disabled=!hra[i].checked||(!p.checked&&n>=5))}
 const ciara=(l,i)=>l[i].host&&!l[i-1]?.host?'<hr><h3>Hosťujúci hráči</h3>':'';
-const VER='1.21';
-function stvrtiny(m){const sq=m.sq||{},zname=Object.values(sq).reduce((a,b)=>a+b,0)===m.sk,v=[];for(let q=1;q<=m.q;q++){const my=m.log.filter(e=>e.q===q).reduce((a,e)=>a+e.b,0),oni=zname?sq[q]||0:'–';v.push(`<span><small>${q<5?q+'.Š':'PP'}</small> ${m.host?oni+':'+my:my+':'+oni}</span>`)}return`<div class="sq">${v.join('')}</div>`}
+const VER='1.22';
+function stvrtiny(m){const sq=m.sq||{},zvysok=m.sk-Object.values(sq).reduce((a,b)=>a+b,0),v=[];for(let q=1;q<=m.q;q++){const my=m.log.filter(e=>e.q===q).reduce((a,e)=>a+e.b,0),oni=sq[q]??(zvysok>0?'–':0);v.push(m.host?oni+':'+my:my+':'+oni)}return`<div class="sq">(${v.join(', ')})${zvysok>0?`<small> súper +${zvysok} bez štvrtiny</small>`:''}</div>`}
 const roz=r=>{const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–',s=r.slice(3,6).map(x=>x.split('/').map(Number)),a=s.reduce((n,x)=>n+x[0],0),b=s.reduce((n,x)=>n+x[1],0);return[...r.slice(0,3),...s.flatMap((x,i)=>[r[3+i],pct(...x)]),a+'/'+b,pct(a,b),...r.slice(6)]};
 const HZ=()=>[...H.slice(0,3),'2B','2B%','3B','3B%','TH','TH%','Str','Str%',...H.slice(6)];
 const rad=a=>a.sort((x,y)=>!!x.host-!!y.host||(x.num===''?999:+x.num)-(y.num===''?999:+y.num));
@@ -94,7 +94,7 @@ hd+=stvrtiny(m);
 if(!m.koniec)hd+=`<div class="stv">${m.q<5?m.q+'. štvrtina':'Predĺženie'}</div>`;
 const na=m.hraci.filter(p=>m.na.includes(p.id)),lav=m.hraci.filter(p=>!m.na.includes(p.id)),last=m.log.at(-1);
 const hrac=(p,a)=>btn(a,p.id,`${menoH(p)}<br><small>${body(m,p.id)} b, ${m.log.filter(e=>e.p===p.id&&e.k==='pf').length} f, <span data-t="${p.id}">${hral(m.cas[p.id]||0)}</span></small>`,sel===p.id?'on':'');
-x=m.koniec?table(m):`<button id="cas" data-a="cas">${m.bezi?'❚❚':'▶'} <span>${mmss(m.zost)}</span></button><div class="g hraci">${na.map(p=>hrac(p,'h')).join('')}</div>
+x=m.koniec?table(m):`<button id="cas" class="${m.bezi?'on':''}" data-a="cas">${m.bezi?'❚❚':'▶'} <span>${mmss(m.zost)}</span></button><div class="g hraci">${na.map(p=>hrac(p,'h')).join('')}</div>
 ${btn('undo','',last?'Späť: '+esc(meno(m.hraci.find(p=>p.id===last.p)))+' '+last.a:'Späť')}
 ${!sel?'':V.sub?`<p>Kto strieda?</p><div class="g">${lav.map(p=>hrac(p,'in')).join('')||'Nikto na lavičke'}${btn('zrus','','Zrušiť striedanie','spat')}</div>`:`<button class="r on" data-a="sub" ${m.bezi?'disabled':''}>${m.bezi?'Striedanie (najprv zastav čas)':'Striedanie'}</button>${[['+2','+3','+1 TH','2 vedľa','3 vedľa','TH vedľa'],['Útoč. dosk.','Obran. dosk.','Asistencia','Zisk','Blok','Získaný faul'],['Strata','Faul']].map(r=>`<div class="g">${r.map(a=>btn('stat',a,a,'')).join('')}</div>`).join('')}`}
 <p>Body súpera</p><div class="g g4">${[1,2,3,-1].map(n=>btn('sup',n,n>0?'+'+n:'−1','')).join('')}</div>
